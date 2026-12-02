@@ -1,0 +1,52 @@
+services:
+  db:
+    build: ./db
+    image: os-lab5-part1
+    container_name: os-lab5-part1
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # from the reference in mysql:8.0
+    networks:
+      - app_network
+
+  backend:
+    build: ./backend
+    image: os-lab5-part2
+    container_name: os-lab5-part2
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+      DB_NAME: user_db
+    ports:
+      - "3000:3000"
+    volumes:
+      # Replace ~/Downloads/csv-exports with your preferred local host folder
+      - ./exports:/app/data
+    networks:
+      - app_network
+
+  frontend:
+    build: ./frontend
+    image: os-lab5-part3
+    container_name: os-lab5-part3
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
